@@ -1,6 +1,7 @@
 import { Panel, SectionHeader, DataRow, Badge } from "@/components/ui";
 import { LoadingState, ErrorState } from "@/components/feedback";
 import { useDaylight } from "../hooks/useDaylight";
+import { OfflineNote } from "@/components/feedback/OfflineNote";
 import type { DaylightPhase } from "../types/daylight.types";
 
 const PHASE_LABEL: Record<DaylightPhase, string> = {
@@ -37,6 +38,7 @@ export function DaylightPanel({ lat, lng }: { lat: number; lng: number }) {
       {data.nextWindowLabel && data.minutesToNextWindow != null && (
         <DataRow label={data.nextWindowLabel} value={formatCountdown(data.minutesToNextWindow)} />
       )}
+      {data.cachedAt && <OfflineNote cachedAt={data.cachedAt} />}
     </Panel>
   );
 }

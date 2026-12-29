@@ -5,34 +5,45 @@ import { useCatchLog } from "../hooks/useCatchLog";
 import { PhotoLightbox } from "./PhotoLightbox";
 import type { CatchLog } from "../types";
 import { VERIFICATION_LABEL } from "../verification";
+import { usePhotoSrc, hasPhoto } from "../hooks/usePhotoSrc";
+import { usePreferences, type Units } from "@/store/preferences";
+import { formatLength, formatWeight } from "@/utils/units";
 
 function formatWhen(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
-function measures(c: CatchLog): string {
+function measures(c: CatchLog, units: Units): string {
   const parts: string[] = [];
-  if (typeof c.lengthCm === "number") parts.push(`${c.lengthCm} cm`);
-  if (typeof c.weightKg === "number") parts.push(`${c.weightKg} kg`);
+  if (typeof c.lengthCm === "number") parts.push(formatLength(c.lengthCm, units));
+  if (typeof c.weightKg === "number") parts.push(formatWeight(c.weightKg, units));
   return parts.join(" · ");
+}
+
+function Thumb({ entry, onOpen }: { entry: CatchLog; onOpen: () => void }) {
+  const src = usePhotoSrc(entry);
+  if (!src) return null;
+  return (
+    <button type="button" className="fk-catchrow__thumbbtn" onClick={onOpen} aria-label={`View ${entry.speciesName} photo full size`}>
+      <img className="fk-catchrow__thumb" src={src} alt="" />
+    </button>
+  );
+}
+
+function CatchPhotoLightbox({ entry, onClose }: { entry: CatchLog; onClose: () => void }) {
+  const src = usePhotoSrc(entry);
+  if (!src) return null;
+  return <PhotoLightbox src={src} alt={`${entry.speciesName} catch photo`} onClose={onClose} />;
 }
 
 function CatchRow({ entry, onOpenPhoto }: { entry: CatchLog; onOpenPhoto: (entry: CatchLog) => void }) {
   const { removeCatch } = useCatchLog();
-  const m = measures(entry);
+  const { units } = usePreferences();
+  const m = measures(entry, units);
   return (
     <li className="fk-catchrow">
-      {entry.photoDataUrl && (
-        <button
-          type="button"
-          className="fk-catchrow__thumbbtn"
-          onClick={() => onOpenPhoto(entry)}
-          aria-label={`View ${entry.speciesName} photo full size`}
-        >
-          <img className="fk-catchrow__thumb" src={entry.photoDataUrl} alt="" />
-        </button>
-      )}
+      {hasPhoto(entry) && <Thumb entry={entry} onOpen={() => onOpenPhoto(entry)} />}
       <div className="fk-catchrow__main">
         <div className="fk-catchrow__top">
           <span className="fk-catchrow__species">{entry.speciesName}</span>
@@ -69,13 +80,7 @@ export function CatchList() {
           <CatchRow key={c.id} entry={c} onOpenPhoto={setViewing} />
         ))}
       </ul>
-      {viewing?.photoDataUrl && (
-        <PhotoLightbox
-          src={viewing.photoDataUrl}
-          alt={`${viewing.speciesName} catch photo`}
-          onClose={() => setViewing(null)}
-        />
-      )}
+      {viewing && hasPhoto(viewing) && <CatchPhotoLightbox entry={viewing} onClose={() => setViewing(null)} />}
     </>
   );
 }

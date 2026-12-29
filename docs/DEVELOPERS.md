@@ -1,8 +1,8 @@
 # Fiskur — Developer Guide
 
-A modular, feature-based React + TypeScript app built as a **replaceable black-and-white template**.
-The monochrome look is a neutral starting point, not the final brand. Everything visual is
-driven by design tokens so the whole direction can change by editing one place.
+A modular, feature-based React + TypeScript app. Everything visual is driven by design tokens,
+so the whole direction can change by editing one place: the default **Dark Marine** theme and the
+original black-and-white **Classic** theme are both just token blocks in `src/theme/tokens.css`.
 
 ## Project structure
 
@@ -29,6 +29,13 @@ src/
 directly, and never controls the app shell. Layout owns structure; features own content.
 
 ## Common tasks
+
+### Storage at a glance
+- Small JSON (catches, spots, profile, friends, preferences): localStorage via `store/persistence.ts`.
+- Catch photos: IndexedDB via `store/photoStore.ts`; a catch stores only `photoId`. Show one with
+  `usePhotoSrc(entry)`, which also handles legacy inline `photoDataUrl` photos.
+- Last good API responses: `utils/offlineCache.ts`, so screens can label stale data instead of erroring.
+- Backup, restore, CSV and erase: `features/settings/dataTransfer.ts`.
 
 ### Update design tokens (colours, type, spacing, motion)
 Edit `src/theme/tokens.css`. Components reference `var(--token)` only, so changes propagate everywhere.

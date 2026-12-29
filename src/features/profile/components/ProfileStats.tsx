@@ -1,6 +1,8 @@
 import { Panel, SectionHeader } from "@/components/ui";
 import { useAppStore } from "@/store/appStore";
 import { computeStats, speciesCollection } from "../logic/stats";
+import { usePreferences } from "@/store/preferences";
+import { formatWeight } from "@/utils/units";
 
 function StatCell({ label, value }: { label: string; value: string }) {
   return (
@@ -14,6 +16,7 @@ function StatCell({ label, value }: { label: string; value: string }) {
 /** Real stats derived from the catch log — no invented numbers. */
 export function ProfileStats() {
   const { catches, savedLocations } = useAppStore();
+  const { units } = usePreferences();
   const stats = computeStats(catches);
   const collection = speciesCollection(catches);
 
@@ -37,7 +40,8 @@ export function ProfileStats() {
         </p>
         {stats.biggest && (
           <p className="fk-profile__note">
-            Personal best: {stats.biggest.speciesName} · {stats.biggest.weightKg} kg
+            Personal best: {stats.biggest.speciesName}
+            {typeof stats.biggest.weightKg === "number" && ` · ${formatWeight(stats.biggest.weightKg, units)}`}
           </p>
         )}
       </Panel>

@@ -26,7 +26,8 @@ point of the modular architecture is that each tier can ship and be used on its 
 - [x] **Saved locations** — add/name/delete a pin, list view (`features/locations`)
 - [x] **Catch logging** — manual entry: species, length, weight, date/time, location, notes (`features/catches`)
 - [x] Photo attach to a catch log entry
-- [ ] Offline logging with later sync (log a catch with no signal, sync when back online)
+- [x] Offline logging (catches, photos and spots save locally with no signal; sync arrives with accounts in Tier 2)
+- [x] Offline Conditions: last weather and daylight shown with an "as of" label; offline indicator in the header
 - [x] **Species reference data** — basic species list with name, habitat, a photo (`features/species`)
 - [x] **Water/weather conditions panel** — real API wired in place of sample data (`features/weather`, `features/conditions`)
 - [x] Daylight/feeding-window data integration (replaced tide: Lake Ontario is non-tidal)
@@ -37,11 +38,11 @@ point of the modular architecture is that each tier can ship and be used on its 
 *Right now everything lives in memory and resets on refresh — this tier makes it durable.*
 
 - [ ] User accounts (sign up / log in)
-- [ ] Real data storage (replace in-memory `appStore` with a backend or persistent local store)
+- [~] Real data storage: catch photos moved to IndexedDB (no more 5 MB localStorage ceiling); a backend comes with accounts
 - [x] **Profile page** — real content: catch history, personal stats, saved locations (`features/profile`)
-- [ ] **Settings page** — real content: units (metric/imperial), theme selection, notification preferences (`features/settings`)
-- [ ] Data export (download your own catch log/data)
-- [ ] Account deletion / data deletion flow
+- [x] **Settings page** — units (metric/imperial), theme selection, intro-screen preference, storage summary (`features/settings`); notifications still to do
+- [x] Data export: full JSON backup with photos, restore from backup, catch log as CSV
+- [~] Data deletion: "Delete all data" in Settings erases everything on the device (account deletion needs accounts)
 
 ## Tier 3 — Social & gamification
 *What turns a utility into something people come back to.*
@@ -89,7 +90,7 @@ point of the modular architecture is that each tier can ship and be used on its 
 - [ ] Localization (languages, units, currencies)
 - [ ] Installable app / native mobile wrapper
 - [ ] Admin & moderation tools (fraud detection, content reports)
-- [ ] Additional visual themes (dark marine, high-contrast, field-mode) using the existing theme registry
+- [~] Additional visual themes: **Dark Marine** shipped as the default; high-contrast and field-mode still to do
 
 ---
 

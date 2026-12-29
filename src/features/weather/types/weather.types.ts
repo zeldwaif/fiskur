@@ -8,4 +8,6 @@ export interface WeatherSnapshot {
   conditionLabel: string;
   /** ISO timestamp from the provider, or "sample" if this is placeholder data. */
   updatedAt: string;
+  /** Set when the network failed and this is the last saved reading (offline). */
+  cachedAt?: string;
 }

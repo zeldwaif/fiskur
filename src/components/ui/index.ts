@@ -8,3 +8,5 @@ export { SectionHeader } from "./SectionHeader";
 export { Badge } from "./Badge";
 export { Divider } from "./Divider";
 export { DataRow } from "./DataRow";
+export { Icon } from "./Icon";
+export type { IconName } from "./Icon";

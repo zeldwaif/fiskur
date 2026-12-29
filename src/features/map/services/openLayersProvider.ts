@@ -50,7 +50,7 @@ export class OpenLayersProvider implements MapProvider {
       return new Style({
         image: new CircleStyle({
           radius: 11,
-          fill: new Fill({ color: "rgba(0,0,0,0.9)" }),
+          fill: new Fill({ color: "#fbbf24" }),
           stroke: new Stroke({ color: "#fff", width: 3 }),
         }),
       });
@@ -65,7 +65,7 @@ export class OpenLayersProvider implements MapProvider {
       });
     }
     return new Style({
-      image: new CircleStyle({ radius: 7, fill: new Fill({ color: "#000" }), stroke: new Stroke({ color: "#fff", width: 2 }) }),
+      image: new CircleStyle({ radius: 7, fill: new Fill({ color: "#2dd4bf" }), stroke: new Stroke({ color: "#fff", width: 2 }) }),
     });
   }
 

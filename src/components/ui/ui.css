@@ -1,25 +1,35 @@
-/* Base UI component styles. Every value references a design token. */
+/* Base UI component styles. Every value references a design token, so each theme
+   (Dark Marine, Classic) restyles these without touching component code. */
 
 .fk-btn {
   font-family: var(--font-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   height: var(--control-height);
   padding: 0 var(--spacing-md);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-sm);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-small);
   background: var(--color-surface);
   color: var(--color-text-primary);
   cursor: pointer;
-  transition: opacity var(--motion-fast) var(--ease-standard);
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard),
+    filter var(--motion-fast) var(--ease-standard);
 }
-.fk-btn:hover { opacity: var(--opacity-muted); }
+.fk-btn:hover:not(:disabled) { background: var(--color-surface-hover); }
+.fk-btn:active:not(:disabled) { transform: translateY(1px); }
 .fk-btn:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
-.fk-btn--sm { height: var(--control-height-sm); font-size: var(--font-size-sm); padding: 0 var(--spacing-sm); }
+.fk-btn--sm { height: var(--control-height-sm); font-size: var(--font-size-xs); padding: 0 var(--spacing-sm); }
 .fk-btn--block { width: 100%; }
 .fk-btn--primary { background: var(--color-primary); color: var(--color-primary-contrast); border-color: var(--color-primary); }
-.fk-btn--secondary { background: var(--color-surface); color: var(--color-text-primary); }
+.fk-btn--primary:hover:not(:disabled) { background: var(--color-primary); filter: brightness(1.08); }
+.fk-btn--secondary { background: var(--color-surface-raised, var(--color-surface)); color: var(--color-text-primary); }
 .fk-btn--ghost { background: transparent; border-color: transparent; }
-.fk-btn--danger { border-color: var(--color-danger); color: var(--color-danger); }
-.fk-btn--success { border-color: var(--color-success); color: var(--color-success); }
+.fk-btn--danger { border-color: var(--color-danger); color: var(--color-danger); background: transparent; }
+.fk-btn--success { border-color: var(--color-success); color: var(--color-success); background: transparent; }
 
 .fk-iconbtn {
   width: var(--control-height); height: var(--control-height);
@@ -27,56 +37,89 @@
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-small);
   background: var(--color-surface); color: var(--color-text-primary); cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
 }
-.fk-iconbtn:hover { opacity: var(--opacity-muted); }
+.fk-iconbtn:hover { background: var(--color-surface-hover); }
 
 /* min-width:0 lets a field shrink inside a grid/flex track. Without it, an <input>'s
    intrinsic ~20-character width becomes the floor and it overflows its container. */
-.fk-field { display: flex; flex-direction: column; gap: var(--spacing-xs); min-width: 0; }
-.fk-label { font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+.fk-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fk-label { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); letter-spacing: 0.01em; }
 .fk-input {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
   height: var(--control-height);
   padding: 0 var(--spacing-sm);
-  font-family: var(--font-primary); font-size: var(--font-size-md);
+  font-family: var(--font-primary); font-size: var(--font-size-sm);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-small);
-  background: var(--color-surface); color: var(--color-text-primary);
+  background: var(--color-background); color: var(--color-text-primary);
+  transition: border-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
 }
+.fk-input::placeholder { color: var(--color-text-muted); }
+.fk-input:hover { border-color: var(--color-text-muted); }
+.fk-input:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px var(--color-accent-soft); }
+select.fk-input {
+  appearance: none; -webkit-appearance: none;
+  padding-right: 36px; cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-text-secondary) 50%),
+    linear-gradient(135deg, var(--color-text-secondary) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+input[type="datetime-local"].fk-input::-webkit-calendar-picker-indicator { filter: var(--icon-invert, none); cursor: pointer; }
+[data-theme="marine-dark"] { --icon-invert: invert(0.85); }
 
 .fk-toggle {
-  width: 44px; height: 24px; border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-pill); background: var(--color-surface); position: relative; cursor: pointer; padding: 0;
+  width: 44px; height: 26px; flex: 0 0 auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill); background: var(--color-background); position: relative; cursor: pointer; padding: 0;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
 }
 .fk-toggle__knob {
-  position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
-  background: var(--color-border); border-radius: var(--radius-pill);
-  transition: transform var(--motion-fast) var(--ease-standard);
+  position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+  background: var(--color-text-muted); border-radius: var(--radius-pill);
+  transition: transform var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
 }
-.fk-toggle--on .fk-toggle__knob { transform: translateX(20px); }
+.fk-toggle--on { background: var(--color-accent-soft); border-color: var(--color-accent); }
+.fk-toggle--on .fk-toggle__knob { transform: translateX(18px); background: var(--color-accent); }
 
 .fk-panel {
   background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-medium);
   box-shadow: var(--shadow-panel);
-  padding: var(--spacing-md);
+  padding: var(--spacing-lg);
 }
+[data-theme="base"] .fk-panel { border-color: var(--color-border); padding: var(--spacing-md); }
 .fk-panel--muted { background: var(--color-surface); border-color: var(--color-border-subtle); }
 
-.fk-sectionheader { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--spacing-md); }
-.fk-sectionheader__title { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); margin: 0; }
+.fk-sectionheader { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); margin-bottom: var(--spacing-md); }
+.fk-sectionheader__title { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); margin: 0; letter-spacing: -0.01em; }
 
 .fk-badge {
-  display: inline-block; padding: 0 var(--spacing-sm); font-size: var(--font-size-xs);
-  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-small);
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px var(--spacing-sm); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium);
+  line-height: 1.6;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
 }
-.fk-badge--primary { background: var(--color-primary); color: var(--color-primary-contrast); }
+.fk-badge--primary { background: var(--color-accent-soft); color: var(--color-accent); border-color: transparent; }
+[data-theme="base"] .fk-badge--primary { background: var(--color-primary); color: var(--color-primary-contrast); }
+.fk-badge--success { color: var(--color-success); border-color: currentColor; }
+.fk-badge--danger { color: var(--color-danger); border-color: currentColor; }
 
 .fk-divider { border: none; border-top: var(--border-width) solid var(--color-divider); margin: var(--spacing-md) 0; }
 
-.fk-datarow { display: flex; justify-content: space-between; gap: var(--spacing-md); padding: var(--spacing-sm) 0; border-top: var(--border-width) solid var(--color-divider); }
+.fk-datarow {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-md);
+  padding: 10px 0; border-top: var(--border-width) solid var(--color-divider);
+}
+.fk-datarow:first-of-type { border-top: none; }
 .fk-datarow__label { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
-.fk-datarow__value { font-weight: var(--font-weight-medium); }
+.fk-datarow__value { font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; text-align: right; }

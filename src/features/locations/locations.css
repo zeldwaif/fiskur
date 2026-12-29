@@ -21,7 +21,7 @@
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: var(--spacing-md);
   padding: var(--spacing-md) 0;
-  border-bottom: var(--border-width) solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--color-divider);
 }
 .fk-locrow__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .fk-locrow__name {

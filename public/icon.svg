@@ -1,6 +1,15 @@
 <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-  <rect width="512" height="512" fill="#ffffff"/>
-  <rect x="6" y="6" width="500" height="500" fill="none" stroke="#000000" stroke-width="8"/>
-  <text x="256" y="330" font-family="Times New Roman, Georgia, serif" font-size="300"
-        font-weight="400" text-anchor="middle" fill="#000000">F</text>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10273a"/>
+      <stop offset="1" stop-color="#06101a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M0 382c64-22 128-22 192 0s128 22 192 0 96-16 128-8v138H0Z" fill="#2dd4bf" opacity="0.12"/>
+  <g transform="translate(256 248)" fill="none" stroke="#2dd4bf" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-150 0c62-86 140-114 206-114 60 0 108 42 144 114-36 72-84 114-144 114-66 0-144-28-206-114Z"/>
+    <path d="M-150 0l-34-62M-150 0l-34 62"/>
+  </g>
+  <circle cx="338" cy="226" r="18" fill="#2dd4bf"/>
 </svg>

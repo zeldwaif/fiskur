@@ -8,7 +8,7 @@ export const appConfig = {
   defaultPageTitle: "Fiskur",
 
   theme: {
-    default: "base",
+    default: "marine-dark",
   },
 
   map: {
@@ -28,8 +28,8 @@ export const appConfig = {
 
   pwa: {
     shortName: "Fiskur",
-    themeColor: "#ffffff",
-    backgroundColor: "#ffffff",
+    themeColor: "#08131e",
+    backgroundColor: "#08131e",
   },
 } as const;
 
