@@ -9,6 +9,9 @@
 Built at a hackathon by Jacob Shi and Daniel Zhang, then developed further. It's an installable
 progressive web app that keeps working with no signal, because that's where fishing happens.
 
+**Live demo:** [fiskur-app-jacob.netlify.app](https://fiskur-app-jacob.netlify.app). No sign-up needed; on a phone, add it to
+your home screen to install it.
+
 ![Fiskur landing screen](docs/screenshots/landing.jpg)
 
 ## Features
