@@ -6,20 +6,25 @@
 .fk-searchbox {
   position: relative;
   width: min(360px, calc(100vw - 2 * var(--spacing-md)));
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
+  background: var(--color-map-control-bg);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: var(--border-width) solid var(--color-map-control-border);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
 }
-.fk-searchbox__row { display: flex; align-items: center; gap: var(--spacing-sm); padding: 0 var(--spacing-sm); }
+.fk-searchbox:focus-within { border-color: var(--color-accent); }
+.fk-searchbox__row { display: flex; align-items: center; gap: var(--spacing-sm); padding: 0 var(--spacing-md); }
 .fk-searchbox__icon { color: var(--color-text-secondary); font-size: var(--font-size-md); line-height: 1; flex: 0 0 auto; }
 .fk-searchbox__input {
-  flex: 1; min-width: 0; height: var(--control-height);
+  flex: 1; min-width: 0; height: 46px;
   border: none; background: none; outline: none;
   font-family: var(--font-primary); font-size: var(--font-size-md); color: var(--color-text-primary);
 }
 .fk-searchbox__input::placeholder { color: var(--color-text-muted); }
 .fk-searchbox__suggestions {
   list-style: none; margin: 0; padding: 0;
-  border-top: var(--border-width) solid var(--color-border);
+  border-top: var(--border-width) solid var(--color-border-subtle);
   max-height: 260px; overflow-y: auto;
 }
 .fk-searchbox__suggestion {
@@ -27,21 +32,29 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .fk-searchbox__suggestion + .fk-searchbox__suggestion { border-top: var(--border-width) solid var(--color-border-subtle); }
-.fk-searchbox__suggestion--active, .fk-searchbox__suggestion:hover { background: var(--color-text-primary); color: var(--color-surface); }
+.fk-searchbox__suggestion { padding-left: var(--spacing-md); padding-right: var(--spacing-md); }
+.fk-searchbox__suggestion--active, .fk-searchbox__suggestion:hover { background: var(--color-selected-bg); color: var(--color-selected-text); }
 .fk-searchbox__hint { font-size: var(--font-size-xs); color: var(--color-text-secondary); margin: 0; padding: var(--spacing-xs) var(--spacing-sm); border-top: var(--border-width) solid var(--color-border-subtle); }
 
 /* Segmented toolbar: one outer border, buttons are borderless with a divider between them
    instead of each button carrying its own box. */
 .fk-maptoolbar {
   display: flex; flex-direction: column;
-  background: var(--color-surface); border: var(--border-width) solid var(--color-border);
+  background: var(--color-map-control-bg);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: var(--border-width) solid var(--color-map-control-border);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
   width: var(--control-height);
 }
 .fk-maptoolbar .fk-iconbtn { border: none; border-radius: 0; background: none; width: 100%; }
 .fk-maptoolbar .fk-iconbtn + .fk-iconbtn { border-top: var(--border-width) solid var(--color-border-subtle); }
 .fk-toolbar__msg {
   font-size: var(--font-size-xs); color: var(--color-text-secondary);
-  width: 180px; text-align: right; margin-top: var(--spacing-sm);
+  width: 200px; text-align: right; margin-top: var(--spacing-sm);
+  padding: 6px 10px; border-radius: var(--radius-small);
+  background: var(--color-map-control-bg);
 }
 
 .fk-layerpanel { width: min(300px, calc(100vw - 2 * var(--spacing-md))); }
@@ -58,8 +71,12 @@
 .fk-maphint {
   position: absolute; left: 50%; bottom: var(--spacing-md); transform: translateX(-50%);
   display: flex; align-items: center; gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  background: var(--color-surface); border: var(--border-width) solid var(--color-border);
+  padding: 6px 12px;
+  background: var(--color-map-control-bg);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: var(--border-width) solid var(--color-map-control-border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-panel);
   font-size: var(--font-size-xs); color: var(--color-text-secondary);
   white-space: nowrap; pointer-events: none;
 }
@@ -72,9 +89,31 @@
 }
 /* Active state for a toggled toolbar control (live location). */
 .fk-maptoolbar .fk-iconbtn--active {
-  background: var(--color-text-primary);
-  color: var(--color-surface);
+  background: var(--color-selected-bg);
+  color: var(--color-selected-text);
 }
+/* On phones the hint sits above the bottom bar and must not cover the toolbar column. */
 @media (max-width: 720px) {
-  .fk-maphint { display: none; }
+  .fk-maphint { bottom: var(--spacing-md); max-width: calc(100vw - 2 * var(--spacing-md)); }
+}
+
+/* OpenLayers' built-in zoom/rotate buttons duplicate the toolbar, so hide them; keep the
+   attribution (licence requirement) but dress it in the theme instead of browser grey. */
+.fk-fishingmap .ol-zoom, .fk-fishingmap .ol-rotate { display: none; }
+.fk-fishingmap .ol-attribution {
+  bottom: var(--spacing-sm); right: var(--spacing-sm);
+  background: var(--color-map-control-bg);
+  border-radius: var(--radius-small);
+  color: var(--color-text-secondary);
+}
+.fk-fishingmap .ol-attribution button {
+  background: var(--color-map-control-bg); color: var(--color-text-primary);
+  border-radius: var(--radius-small); cursor: pointer;
+}
+.fk-fishingmap .ol-attribution ul { color: var(--color-text-secondary); text-shadow: none; }
+.fk-fishingmap .ol-attribution a { color: var(--color-accent); }
+
+/* On a phone the search box shares the top edge with the toolbar column. */
+@media (max-width: 640px) {
+  .fk-searchbox { width: calc(100vw - 2 * var(--spacing-md) - var(--control-height) - var(--spacing-sm)); }
 }

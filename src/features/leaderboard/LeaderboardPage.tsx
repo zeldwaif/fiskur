@@ -5,11 +5,16 @@ import { useLeaderboard } from "./hooks/useLeaderboard";
 import { CATEGORIES } from "./logic/leaderboard";
 import type { CategoryId } from "./types";
 import "./leaderboard.css";
+import { usePreferences } from "@/store/preferences";
+import { formatWeight } from "@/utils/units";
 
 export function LeaderboardPage() {
   const [categoryId, setCategoryId] = useState<CategoryId>("diversity");
   const { entries, selfStats } = useLeaderboard(categoryId);
   const category = CATEGORIES.find((c) => c.id === categoryId)!;
+  const { units } = usePreferences();
+  // Weights are ranked in kg; only the label follows the units setting.
+  const show = (e: { value: number; display: string }) => (categoryId === "biggest" && e.value > 0 ? formatWeight(e.value, units) : e.display);
 
   let rank = 0;
 
@@ -62,7 +67,7 @@ export function LeaderboardPage() {
                       {e.note ? ` · ${e.note}` : ""}
                     </span>
                   </span>
-                  <span className="fk-lbrow__value">{e.qualified ? e.display : "—"}</span>
+                  <span className="fk-lbrow__value">{e.qualified ? show(e) : "—"}</span>
                 </li>
               );
             })}

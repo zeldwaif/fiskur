@@ -61,7 +61,23 @@ export const storageKeys = {
   mapCamera: "fiskur.map.camera",
   profile: "fiskur.profile",
   friends: "fiskur.friends",
+  theme: "fiskur.theme",
+  preferences: "fiskur.preferences",
+  /** Last good API responses, so Conditions still says something useful offline. */
+  offlineCache: "fiskur.offlineCache",
 } as const;
+
+/** Every key that holds the user's own data, for export and "delete everything". */
+export const userDataKeys = [
+  storageKeys.savedLocations,
+  storageKeys.catches,
+  storageKeys.profile,
+  storageKeys.friends,
+  storageKeys.mapCamera,
+  storageKeys.preferences,
+  storageKeys.theme,
+  storageKeys.offlineCache,
+] as const;
 
 /** Small helper for stable unique ids without pulling in a uuid dependency. */
 export function makeId(prefix: string): string {

@@ -3,8 +3,10 @@
 .fk-recitem__head { display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-xs); }
 .fk-recitem__rank {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px; flex: 0 0 auto;
+  width: 22px; height: 22px; flex: 0 0 auto;
   border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent);
   font-size: var(--font-size-xs);
 }
 .fk-recitem__name { font-size: var(--font-size-md); font-weight: 600; flex: 1; }

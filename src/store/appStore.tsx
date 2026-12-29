@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
 import { appConfig } from "@/app/config";
 import { loadPersisted, savePersisted, storageKeys, makeId, type SaveFailure } from "./persistence";
+import { deletePhoto, putPhotoFromDataUrl, isPhotoStoreAvailable } from "./photoStore";
 import type { SavedLocation, NewSavedLocation } from "@/features/locations/types";
 import { isSavedLocationArray } from "@/features/locations/types";
 import type { CatchLog, NewCatchLog } from "@/features/catches/types";
@@ -10,6 +11,14 @@ import { isProfile, isFriendArray, defaultProfile } from "@/features/profile/typ
 
 // Re-export so existing imports of SavedLocation from the store keep working.
 export type { SavedLocation };
+
+/** The user's own data, as exported, imported or reset from Settings. */
+export interface UserData {
+  savedLocations: SavedLocation[];
+  catches: CatchLog[];
+  profile: Profile;
+  friends: Friend[];
+}
 
 interface AppState {
   selectedLocationId: string | null;
@@ -29,6 +38,8 @@ type Action =
   | { type: "REMOVE_SAVED_LOCATION"; id: string }
   | { type: "ADD_CATCH"; entry: CatchLog }
   | { type: "REMOVE_CATCH"; id: string }
+  | { type: "UPDATE_CATCH"; id: string; patch: Partial<CatchLog> }
+  | { type: "REPLACE_DATA"; data: UserData }
   | { type: "UPDATE_PROFILE"; patch: Partial<Profile> }
   | { type: "ADD_FRIEND"; friend: Friend }
   | { type: "REMOVE_FRIEND"; id: string };
@@ -75,6 +86,10 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, catches: [action.entry, ...state.catches] };
     case "REMOVE_CATCH":
       return { ...state, catches: state.catches.filter((c) => c.id !== action.id) };
+    case "UPDATE_CATCH":
+      return { ...state, catches: state.catches.map((c) => (c.id === action.id ? { ...c, ...action.patch } : c)) };
+    case "REPLACE_DATA":
+      return { ...state, ...action.data, selectedLocationId: null };
     case "UPDATE_PROFILE":
       return { ...state, profile: { ...state.profile, ...action.patch } };
     case "ADD_FRIEND":
@@ -104,6 +119,8 @@ interface AppStoreValue extends AppState {
   updateProfile: (patch: Partial<Profile>) => void;
   addFriend: (input: NewFriend) => Friend;
   removeFriend: (id: string) => void;
+  /** Swap in a whole data set (import) — the caller has already validated it. */
+  replaceData: (data: UserData) => void;
 }
 
 const AppStoreContext = createContext<AppStoreValue | null>(null);
@@ -111,6 +128,29 @@ const AppStoreContext = createContext<AppStoreValue | null>(null);
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [storageError, setStorageError] = useState<SaveFailure | null>(null);
+
+  // One-time migration: catches saved before photos moved to IndexedDB carry their photo
+  // inline as a data: URL. Move each one into IndexedDB and keep only the id, which frees
+  // the localStorage space those photos were eating.
+  useEffect(() => {
+    if (!isPhotoStoreAvailable()) return;
+    const legacy = state.catches.filter((c) => c.photoDataUrl && !c.photoId);
+    if (legacy.length === 0) return;
+    let alive = true;
+    (async () => {
+      for (const c of legacy) {
+        try {
+          const photoId = await putPhotoFromDataUrl(c.photoDataUrl!);
+          if (alive) dispatch({ type: "UPDATE_CATCH", id: c.id, patch: { photoId, photoDataUrl: undefined } });
+        } catch {
+          // Leave it inline; it still displays, and the next launch will try again.
+        }
+      }
+    })();
+    return () => { alive = false; };
+    // Run once on mount; later catches are written to IndexedDB directly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Persist domain data whenever it changes. Keeping this here (not in each feature)
   // means every writer goes through the same durable path automatically — including
@@ -151,7 +191,11 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         dispatch({ type: "ADD_CATCH", entry });
         return entry;
       },
-      removeCatch: (id) => dispatch({ type: "REMOVE_CATCH", id }),
+      removeCatch: (id) => {
+        const photoId = state.catches.find((c) => c.id === id)?.photoId;
+        dispatch({ type: "REMOVE_CATCH", id });
+        if (photoId) deletePhoto(photoId).catch(() => {});
+      },
       updateProfile: (patch) => dispatch({ type: "UPDATE_PROFILE", patch }),
       addFriend: (input) => {
         const friend: Friend = { ...input, id: makeId("friend"), addedAt: new Date().toISOString() };
@@ -159,6 +203,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         return friend;
       },
       removeFriend: (id) => dispatch({ type: "REMOVE_FRIEND", id }),
+      replaceData: (data) => dispatch({ type: "REPLACE_DATA", data }),
     }),
     [state, storageError],
   );

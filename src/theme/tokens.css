@@ -29,6 +29,13 @@
   --color-success: #000000;
   --color-warning: #000000;
   --color-focus: #000000;
+  --color-accent-soft: #f0f0f0;
+  --color-surface-hover: #f2f2f2;
+  /* "selected" = the active tab, the active toolbar toggle, the highlighted suggestion. */
+  --color-selected-bg: #000000;
+  --color-selected-text: #ffffff;
+  --color-scrim: rgba(0, 0, 0, 0.85);
+  --landing-background: var(--color-background);
 
   /* --- map overlay tokens (map imagery stays full-colour; these style controls) --- */
   --color-map-control-bg: #ffffff;
@@ -102,6 +109,68 @@
   --z-modal: 50;
   --z-toast: 60;
   --z-landing: 100;
+}
+
+/*
+  DARK MARINE — the default Fiskur look. Deep lake navy, a teal accent for anything
+  interactive, and soft elevation instead of hard black rules. Built for reading at
+  dawn and dusk, which is exactly when people fish.
+*/
+[data-theme="marine-dark"] {
+  color-scheme: dark;
+
+  --color-background: #08131e;
+  --color-surface: #0e1d2b;
+  --color-surface-raised: #132839;
+  --color-surface-hover: #183247;
+  --color-text-primary: #e7f0f5;
+  --color-text-secondary: #9bb0c0;
+  --color-text-muted: #6c8395;
+  --color-border: #223a4e;
+  --color-border-subtle: #1a2f40;
+  --color-divider: #1a2f40;
+
+  --color-accent: #2dd4bf;
+  --color-accent-soft: rgba(45, 212, 191, 0.12);
+  --color-primary: #2dd4bf;
+  --color-primary-contrast: #04211f;
+  --color-secondary: #9bb0c0;
+  --color-muted: #6c8395;
+  --color-danger: #f87171;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-focus: #5eead4;
+  --color-selected-bg: rgba(45, 212, 191, 0.16);
+  --color-selected-text: #5eead4;
+  --color-scrim: rgba(2, 8, 14, 0.88);
+
+  --color-map-control-bg: rgba(14, 29, 43, 0.92);
+  --color-map-control-text: #e7f0f5;
+  --color-map-control-border: #223a4e;
+  --color-map-overlay-scrim: rgba(8, 19, 30, 0.72);
+
+  --font-primary: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-size-display: 76px;
+  --font-weight-medium: 550;
+  --font-weight-bold: 650;
+
+  --radius-small: 8px;
+  --radius-medium: 14px;
+  --radius-large: 20px;
+  --radius-pill: 999px;
+
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-raised: 0 16px 40px rgba(0, 0, 0, 0.5);
+
+  --motion-standard: 520ms;
+  --header-height: 60px;
+  --control-height: 42px;
+
+  --landing-background:
+    radial-gradient(1200px 600px at 20% 10%, rgba(45, 212, 191, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 90% 90%, rgba(56, 189, 248, 0.14), transparent 60%),
+    linear-gradient(180deg, #0b1b2a 0%, #06101a 100%);
 }
 
 /* Breakpoints are documented here and used via hooks/useMediaQuery.

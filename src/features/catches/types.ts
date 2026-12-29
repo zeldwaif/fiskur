@@ -21,7 +21,12 @@ export interface CatchLog {
   released: boolean;
   /** ISO timestamp of when the log was created. */
   createdAt: string;
-  /** Optional photo, stored as a downscaled data: URL (no backend, so this stays local). */
+  /** Id of the photo blob in IndexedDB (see store/photoStore.ts). */
+  photoId?: string;
+  /**
+   * Legacy: photos used to be stored inline as data: URLs. Still read for old catches and
+   * as a fallback when IndexedDB is unavailable; migrated to `photoId` on startup.
+   */
   photoDataUrl?: string;
   /**
    * Result of cross-checking the photo's EXIF against the logged position and time.
@@ -41,6 +46,7 @@ export interface NewCatchLog {
   locationName?: string;
   notes?: string;
   released: boolean;
+  photoId?: string;
   photoDataUrl?: string;
   verification?: CatchVerification;
 }

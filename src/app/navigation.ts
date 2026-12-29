@@ -1,8 +1,12 @@
 import type { FeatureKey } from "./featureFlags";
+import type { IconName } from "@/components/ui/Icon";
 
 export interface NavItem {
   id: string;
   label: string;
+  /** Shorter label for the mobile bottom bar, where space is tight. */
+  shortLabel?: string;
+  icon: IconName;
   route: string;
   /** Gates visibility on a feature flag. */
   feature?: FeatureKey;
@@ -18,13 +22,13 @@ export interface NavItem {
 
 /** Ordered navigation. Desktop Sidebar and MobileNavigation both render from this. */
 export const navigationItems: NavItem[] = [
-  { id: "map", label: "Map", route: "/map", feature: "map", mobilePrimary: true },
-  { id: "locations", label: "Locations", route: "/locations", feature: "savedLocations" },
-  { id: "logs", label: "Fishing Logs", route: "/logs", feature: "fishingLogs", mobilePrimary: true },
-  { id: "species", label: "Species", route: "/species", feature: "speciesData" },
-  { id: "conditions", label: "Conditions", route: "/conditions", feature: "waterConditions", mobilePrimary: true },
-  { id: "commercial", label: "Commercial", route: "/commercial", feature: "commercialMarketplace", placeholder: true },
-  { id: "leaderboard", label: "Leaderboard", route: "/leaderboard", feature: "socialFeatures", mobilePrimary: true },
-  { id: "profile", label: "Profile", route: "/profile", feature: "profile", mobilePrimary: true },
-  { id: "settings", label: "Settings", route: "/settings", feature: "settings", placeholder: true },
+  { id: "map", label: "Map", icon: "map", route: "/map", feature: "map", mobilePrimary: true },
+  { id: "locations", label: "Locations", icon: "pin", route: "/locations", feature: "savedLocations" },
+  { id: "logs", label: "Fishing Logs", shortLabel: "Logs", icon: "logbook", route: "/logs", feature: "fishingLogs", mobilePrimary: true },
+  { id: "species", label: "Species", icon: "species", route: "/species", feature: "speciesData" },
+  { id: "conditions", label: "Conditions", icon: "cloud", route: "/conditions", feature: "waterConditions", mobilePrimary: true },
+  { id: "commercial", label: "Commercial", icon: "fish", route: "/commercial", feature: "commercialMarketplace", placeholder: true },
+  { id: "leaderboard", label: "Leaderboard", shortLabel: "Ranks", icon: "trophy", route: "/leaderboard", feature: "socialFeatures", mobilePrimary: true },
+  { id: "profile", label: "Profile", icon: "user", route: "/profile", feature: "profile", mobilePrimary: true },
+  { id: "settings", label: "Settings", icon: "settings", route: "/settings", feature: "settings" },
 ];

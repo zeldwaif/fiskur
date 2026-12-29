@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { DEFAULT_THEME_ID } from "./themes";
+import { DEFAULT_THEME_ID, themes } from "./themes";
+import { loadPersisted, savePersisted, storageKeys } from "@/store/persistence";
 
 interface ThemeContextValue {
   themeId: string;
@@ -8,11 +9,23 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+function isKnownTheme(value: unknown): value is string {
+  return typeof value === "string" && themes.some((t) => t.id === value && t.available);
+}
+
+/**
+ * Holds the active theme and mirrors it onto <html data-theme>. The choice is persisted,
+ * and index.html reads the same key before first paint so a reload never flashes the
+ * wrong palette.
+ */
 export function ThemeProvider({ children, initial = DEFAULT_THEME_ID }: { children: ReactNode; initial?: string }) {
-  const [themeId, setThemeId] = useState(initial);
+  const [themeId, setThemeId] = useState(() => loadPersisted(storageKeys.theme, isKnownTheme, initial));
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", themeId);
+    savePersisted(storageKeys.theme, themeId);
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--color-background").trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg || "#08131e");
   }, [themeId]);
 
   const value = useMemo(() => ({ themeId, setThemeId }), [themeId]);

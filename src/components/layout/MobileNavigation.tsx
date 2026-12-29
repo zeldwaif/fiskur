@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { navigationItems } from "@/app/navigation";
 import { isFeatureEnabled } from "@/app/featureFlags";
+import { Icon } from "@/components/ui/Icon";
 import "./layout.css";
 
 /** Mobile navigation — reads the SAME config as the desktop Sidebar. */
@@ -13,7 +14,8 @@ export function MobileNavigation() {
     <nav className="fk-mobilenav" aria-label="Primary">
       {items.map((item) => (
         <NavLink key={item.id} to={item.route} className="fk-mobilenav__item">
-          {item.label}
+          <Icon name={item.icon} size={22} />
+          <span>{item.shortLabel ?? item.label}</span>
         </NavLink>
       ))}
     </nav>

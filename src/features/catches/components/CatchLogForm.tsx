@@ -6,6 +6,9 @@ import { useSavedLocations } from "@/features/locations/hooks/useSavedLocations"
 import { readAndDownscaleImage } from "../photo";
 import { readExif, type ExifData } from "../exif";
 import { verifyCatch, verificationReasons, VERIFICATION_LABEL } from "../verification";
+import { putPhotoFromDataUrl } from "@/store/photoStore";
+import { usePreferences } from "@/store/preferences";
+import { lengthToCm, weightToKg, lengthUnitLabel, weightUnitLabel } from "@/utils/units";
 
 /** Current local datetime as a value for <input type="datetime-local">. */
 function nowLocal(): string {
@@ -27,6 +30,8 @@ interface CatchLogFormProps {
 
 export function CatchLogForm({ onLogged, presetPosition, presetLabel }: CatchLogFormProps) {
   const { addCatch } = useCatchLog();
+  const { units } = usePreferences();
+  const [saving, setSaving] = useState(false);
   const { savedLocations } = useSavedLocations();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -80,8 +85,9 @@ export function CatchLogForm({ onLogged, presetPosition, presetLabel }: CatchLog
     }
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (saving) return;
     const isOther = speciesId === OTHER_SPECIES_ID;
     const speciesName = isOther ? otherName.trim() : getSpecies(speciesId)?.commonName ?? "";
     if (!speciesName) return setError("Choose a species (or name it under Other).");
@@ -95,18 +101,34 @@ export function CatchLogForm({ onLogged, presetPosition, presetLabel }: CatchLog
     const loc = savedLocations.find((l) => l.id === locationId);
     const position = presetPosition ?? (loc ? { lat: loc.lat, lng: loc.lng } : null);
 
+    // The photo goes to IndexedDB, and the catch keeps only its id. If IndexedDB isn't
+    // available, fall back to storing it inline rather than dropping the photo.
+    let photoId: string | undefined;
+    let inlinePhoto: string | undefined;
+    if (photoDataUrl) {
+      setSaving(true);
+      try {
+        photoId = await putPhotoFromDataUrl(photoDataUrl);
+      } catch {
+        inlinePhoto = photoDataUrl;
+      } finally {
+        setSaving(false);
+      }
+    }
+
     addCatch({
       speciesId: isOther ? OTHER_SPECIES_ID : speciesId,
       speciesName,
-      lengthCm: lengthNum,
-      weightKg: weightNum,
+      lengthCm: lengthNum != null ? lengthToCm(lengthNum, units) : undefined,
+      weightKg: weightNum != null ? weightToKg(weightNum, units) : undefined,
       caughtAt: new Date(caughtAt).toISOString(),
       lat: position?.lat,
       lng: position?.lng,
       locationName: presetPosition ? presetLabel : loc?.name,
       notes: notes.trim() || undefined,
       released,
-      photoDataUrl,
+      photoId,
+      photoDataUrl: inlinePhoto,
       verification: verification ?? undefined,
     });
 
@@ -137,8 +159,8 @@ export function CatchLogForm({ onLogged, presetPosition, presetLabel }: CatchLog
       )}
 
       <div className="fk-catchform__pair">
-        <TextInput label="Length (cm)" value={length} onChange={(e) => setLength(e.target.value)} inputMode="decimal" placeholder="—" />
-        <TextInput label="Weight (kg)" value={weight} onChange={(e) => setWeight(e.target.value)} inputMode="decimal" placeholder="—" />
+        <TextInput label={`Length (${lengthUnitLabel(units)})`} value={length} onChange={(e) => setLength(e.target.value)} inputMode="decimal" placeholder="—" />
+        <TextInput label={`Weight (${weightUnitLabel(units)})`} value={weight} onChange={(e) => setWeight(e.target.value)} inputMode="decimal" placeholder="—" />
       </div>
 
       <div className="fk-field">
@@ -213,7 +235,7 @@ export function CatchLogForm({ onLogged, presetPosition, presetLabel }: CatchLog
       </div>
 
       {error && <p className="fk-catchform__error" role="alert">{error}</p>}
-      <Button type="submit" fullWidth>Log catch</Button>
+      <Button type="submit" fullWidth disabled={saving}>{saving ? "Saving…" : "Log catch"}</Button>
     </form>
   );
 }

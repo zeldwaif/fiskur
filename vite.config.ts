@@ -18,8 +18,8 @@ export default defineConfig({
         name: "Fiskur",
         short_name: "Fiskur",
         description: "Fiskur - fishing intelligence, maps, and logs.",
-        theme_color: "#ffffff",
-        background_color: "#ffffff",
+        theme_color: "#08131e",
+        background_color: "#08131e",
         display: "standalone",
         orientation: "portrait",
         start_url: "/",
@@ -31,7 +31,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,png,ico}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
         runtimeCaching: [
           {
             urlPattern: ({ url }) =>

@@ -1,6 +1,15 @@
 import { Panel, SectionHeader, Badge } from "@/components/ui";
 import { EmptyState } from "@/components/feedback";
 import { useAppStore } from "@/store/appStore";
+import { usePreferences } from "@/store/preferences";
+import { formatLength, formatWeight } from "@/utils/units";
+import { usePhotoSrc } from "@/features/catches/hooks/usePhotoSrc";
+import type { CatchLog } from "@/features/catches/types";
+
+function FeedPhoto({ entry }: { entry: CatchLog }) {
+  const src = usePhotoSrc(entry);
+  return src ? <img className="fk-feeditem__photo" src={src} alt="" /> : null;
+}
 
 function formatWhen(iso: string): string {
   return new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -13,6 +22,7 @@ function formatWhen(iso: string): string {
  */
 export function ActivityFeed() {
   const { catches, profile } = useAppStore();
+  const { units } = usePreferences();
   const recent = catches.slice(0, 8);
 
   return (
@@ -24,7 +34,7 @@ export function ActivityFeed() {
         <ul className="fk-feed">
           {recent.map((c) => (
             <li key={c.id} className="fk-feeditem">
-              {c.photoDataUrl && <img className="fk-feeditem__photo" src={c.photoDataUrl} alt="" />}
+              <FeedPhoto entry={c} />
               <div className="fk-feeditem__body">
                 <p className="fk-feeditem__line">
                   <strong>@{profile.handle}</strong> landed a <strong>{c.speciesName}</strong>
@@ -32,8 +42,8 @@ export function ActivityFeed() {
                 </p>
                 <p className="fk-feeditem__meta">
                   {formatWhen(c.caughtAt)}
-                  {typeof c.lengthCm === "number" && ` · ${c.lengthCm} cm`}
-                  {typeof c.weightKg === "number" && ` · ${c.weightKg} kg`}
+                  {typeof c.lengthCm === "number" && ` · ${formatLength(c.lengthCm, units)}`}
+                  {typeof c.weightKg === "number" && ` · ${formatWeight(c.weightKg, units)}`}
                 </p>
                 {c.notes && <p className="fk-feeditem__notes">{c.notes}</p>}
               </div>

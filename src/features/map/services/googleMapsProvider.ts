@@ -78,7 +78,12 @@ export class GoogleMapsProvider implements MapProvider {
         { shift: !!src?.shiftKey, alt: !!src?.altKey, ctrl: !!src?.ctrlKey, meta: !!src?.metaKey },
       );
     });
-    return () => l.remove();
+    // Google Maps reports a touch long-press (and a right-click) as `contextmenu`.
+    const lp = this.map.addListener("contextmenu", (e: any) => {
+      if (!e.latLng) return;
+      listener({ lat: e.latLng.lat(), lng: e.latLng.lng() }, { shift: false, alt: false, ctrl: false, meta: false, longPress: true });
+    });
+    return () => { l.remove(); lp.remove(); };
   }
   setMapType(type: MapType): void { this.map?.setMapTypeId(type); }
   getCurrentLocation(): Promise<LatLng> {

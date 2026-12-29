@@ -18,4 +18,6 @@ export interface DaylightSnapshot {
   minutesToNextWindow: number | null;
   /** Human-readable label for the next window, e.g. "Dusk window". */
   nextWindowLabel: string | null;
+  /** Set when the network failed and these times come from the last saved response. */
+  cachedAt?: string;
 }

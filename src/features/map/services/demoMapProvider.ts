@@ -12,10 +12,10 @@ export class DemoMapProvider implements MapProvider {
     this.container = options.container;
     options.container.innerHTML = `
       <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-        background:repeating-linear-gradient(45deg,#f2f2f2,#f2f2f2 12px,#eaeaea 12px,#eaeaea 24px);
-        color:#444;text-align:center;font-family:'Times New Roman',serif;padding:24px">
+        background:repeating-linear-gradient(45deg,var(--color-surface),var(--color-surface) 12px,var(--color-background) 12px,var(--color-background) 24px);
+        color:var(--color-text-secondary);text-align:center;font-family:var(--font-primary);padding:24px">
         <div>
-          <div style="font-size:20px;color:#000;margin-bottom:8px">Satellite map — demo mode</div>
+          <div style="font-size:20px;color:var(--color-text-primary);margin-bottom:8px">Satellite map — demo mode</div>
           <div style="font-size:14px;max-width:36ch;margin:0 auto">
             No Google Maps API key found. Add <code>VITE_GOOGLE_MAPS_API_KEY</code> to <code>.env.local</code>
             to load real satellite imagery. All map controls remain fully functional.

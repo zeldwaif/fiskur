@@ -6,6 +6,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { motion } from "@/theme/motion";
 import { appRoutes } from "./routes";
 import { appConfig } from "./config";
+import { usePreferences } from "@/store/preferences";
 
 type Phase = "landing" | "transitioning" | "entered";
 
@@ -14,12 +15,17 @@ function RoutedContent() {
 }
 
 export function App() {
-  const [phase, setPhase] = useState<Phase>("landing");
+  const { introSeen, alwaysShowIntro, setPreference } = usePreferences();
+  // The landing screen greets first-time visitors; after that it steps aside unless the
+  // user asked to see it every time (Settings). A gate on every launch is friction for an
+  // app you open with wet hands on a boat.
+  const [phase, setPhase] = useState<Phase>(() => (introSeen && !alwaysShowIntro ? "entered" : "landing"));
   const reduced = useReducedMotion();
 
   useEffect(() => { document.title = appConfig.defaultPageTitle; }, []);
 
   function begin() {
+    setPreference("introSeen", true);
     if (reduced) { setPhase("entered"); return; }
     setPhase("transitioning"); // landing slides left + app slides in simultaneously
     window.setTimeout(() => setPhase("entered"), motion.landing.duration);
