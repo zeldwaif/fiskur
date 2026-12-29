@@ -36,6 +36,11 @@ export interface ClickModifiers {
   alt: boolean;
   ctrl: boolean;
   meta: boolean;
+  /**
+   * The touch equivalent of Shift+click: a press held in place. Phones have no Shift key,
+   * so without this the deliberate "log a catch here" gesture would be desktop-only.
+   */
+  longPress?: boolean;
 }
 
 /** A single geocoding suggestion shown in the search dropdown. */

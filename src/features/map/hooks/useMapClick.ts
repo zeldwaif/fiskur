@@ -4,9 +4,10 @@ import type { ClickModifiers, LatLng } from "../types/map.types";
 
 interface Options {
   /**
-   * Only fire when Shift is held. A plain click has to stay a plain click — panning and
-   * inspecting the map is the common action, and logging a catch is the rare, deliberate
-   * one, so the rare action is the one that gets the modifier.
+   * Only fire for a deliberate gesture: Shift+click, or a long-press on touch screens.
+   * A plain click has to stay a plain click — panning and inspecting the map is the common
+   * action, and logging a catch is the rare, deliberate one, so the rare action is the one
+   * that gets the modifier.
    */
   requireShift?: boolean;
   enabled?: boolean;
@@ -29,7 +30,7 @@ export function useMapClick(
   useEffect(() => {
     if (!provider || status !== "ready" || !enabled) return;
     return provider.onMapClick((position, modifiers) => {
-      if (requireShift && !modifiers.shift) return;
+      if (requireShift && !modifiers.shift && !modifiers.longPress) return;
       handler.current(position, modifiers);
     });
   }, [provider, status, enabled, requireShift]);

@@ -92,8 +92,9 @@
   background: var(--color-selected-bg);
   color: var(--color-selected-text);
 }
+/* On phones the hint sits above the bottom bar and must not cover the toolbar column. */
 @media (max-width: 720px) {
-  .fk-maphint { display: none; }
+  .fk-maphint { bottom: var(--spacing-md); max-width: calc(100vw - 2 * var(--spacing-md)); }
 }
 
 /* OpenLayers' built-in zoom/rotate buttons duplicate the toolbar, so hide them; keep the

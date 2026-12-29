@@ -53,7 +53,11 @@ function MapScreenContent() {
             </FloatingPanel>
           ) : (
             <div className="fk-maphint">
-              <kbd className="fk-maphint__key">Shift</kbd> + click the map to log a catch there
+              {isMobile ? (
+                <>Press and hold the map to log a catch there</>
+              ) : (
+                <><kbd className="fk-maphint__key">Shift</kbd> + click the map to log a catch there</>
+              )}
             </div>
           )}
         </>

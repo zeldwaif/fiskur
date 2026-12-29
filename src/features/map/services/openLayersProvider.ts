@@ -132,7 +132,50 @@ export class OpenLayersProvider implements MapProvider {
       );
     };
     this.map.on("click", handler);
-    return () => this.map?.un("click", handler);
+
+    // Long-press: hold still for LONG_PRESS_MS. Any real movement means the user is
+    // panning, so the timer is cancelled. Android also fires `contextmenu` on a long press
+    // (and desktop on right-click); that path is deduplicated against the timer.
+    const LONG_PRESS_MS = 550;
+    const MOVE_TOLERANCE_PX = 10;
+    const map = this.map;
+    const el = map.getViewport();
+    let timer: number | undefined;
+    let start: { x: number; y: number } | null = null;
+    let lastFired = 0;
+    const fireAt = (ev: MouseEvent | PointerEvent) => {
+      lastFired = Date.now();
+      const [lng, lat] = toLonLat(map.getEventCoordinate(ev));
+      listener({ lat, lng }, { shift: false, alt: false, ctrl: false, meta: false, longPress: true });
+    };
+    const cancel = () => { window.clearTimeout(timer); timer = undefined; start = null; };
+    const onDown = (ev: PointerEvent) => {
+      if (ev.pointerType === "mouse" || !ev.isPrimary) return;
+      start = { x: ev.clientX, y: ev.clientY };
+      timer = window.setTimeout(() => { fireAt(ev); cancel(); }, LONG_PRESS_MS);
+    };
+    const onMove = (ev: PointerEvent) => {
+      if (start && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > MOVE_TOLERANCE_PX) cancel();
+    };
+    const onContext = (ev: MouseEvent) => {
+      ev.preventDefault();
+      if (Date.now() - lastFired > 800) fireAt(ev);
+    };
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", cancel);
+    el.addEventListener("pointercancel", cancel);
+    el.addEventListener("contextmenu", onContext);
+
+    return () => {
+      cancel();
+      this.map?.un("click", handler);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", cancel);
+      el.removeEventListener("pointercancel", cancel);
+      el.removeEventListener("contextmenu", onContext);
+    };
   }
   setMapType(type: MapType): void { this.base?.setSource(this.sourceFor(type)); }
   getCurrentLocation(): Promise<LatLng> {
